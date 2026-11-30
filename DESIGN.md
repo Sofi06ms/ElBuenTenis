@@ -12,3 +12,4 @@
 - El panel privado permite administrar modelos, precios, disponibilidad, visibilidad y existencias por talla; incluye estados de carga, error y confirmación, y ofrece una vista de seguimiento de pedidos.
 - Los ajustes de stock se expresan como cantidad actual por talla para evitar confusión entre entradas y decrementos. Cada cambio confirmado muestra su resultado y el servidor registra el movimiento asociado al dueño.
 - El panel de dueño reutiliza la paleta oliva y las tarjetas de la tienda, con controles de formulario etiquetados, foco visible, diseño adaptable y estados que no dependen únicamente del color.
+- Durante una sesión de dueño se ocultan el enlace y la sección de apartados de clientes. Si el dueño abre el carrito, no se presenta el formulario de acceso de cliente; se indica que debe cerrar la sesión administrativa para comprar como cliente.

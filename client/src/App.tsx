@@ -405,16 +405,18 @@ function App() {
 
         <nav className="main-nav" aria-label="Navegación principal">
           <a href="#catalogo">Catálogo</a>
-          <a
-            href="#apartados"
-            onClick={() => {
-              if (customer) {
-                loadReservations();
-              }
-            }}
-          >
-            Apartados
-          </a>
+          {!owner && (
+            <a
+              href="#apartados"
+              onClick={() => {
+                if (customer) {
+                  loadReservations();
+                }
+              }}
+            >
+              Apartados
+            </a>
+          )}
         </nav>
 
         <div className="topbar-actions">
@@ -612,6 +614,7 @@ function App() {
           )}
         </section>
 
+        {!owner && (
         <section className="reservations-section" id="apartados" aria-labelledby="reserve-title">
           <div className="reservations-heading">
             <p className="eyebrow">Apartados</p>
@@ -706,6 +709,7 @@ function App() {
             </div>
           )}
         </section>
+        )}
         {owner && (
           <OwnerDashboard
             owner={owner}
@@ -907,6 +911,21 @@ function App() {
                             : orderOperation === "APARTADO"
                               ? "Confirmar apartado"
                               : "Confirmar compra"}
+                        </button>
+                      </div>
+                    ) : owner ? (
+                      <div className="owner-cart-message">
+                        <h3>Sesión de dueño activa</h3>
+                        <p>
+                          Para comprar como cliente, primero cierra la sesión
+                          administrativa.
+                        </p>
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          onClick={handleOwnerLogout}
+                        >
+                          Cerrar sesión de dueño
                         </button>
                       </div>
                     ) : (

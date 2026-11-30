@@ -884,6 +884,34 @@ h1 {
   width: min(100%, 430px);
 }
 
+.owner-cart-message {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 8px;
+  text-align: center;
+}
+
+.owner-cart-message h3 {
+  margin: 0 0 8px;
+  color: #3b411d;
+  font-size: 16px;
+}
+
+.owner-cart-message p {
+  max-width: 290px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.owner-cart-message .secondary-button {
+  margin-top: 16px;
+}
+
 .owner-dashboard {
   display: grid;
   gap: 20px;
