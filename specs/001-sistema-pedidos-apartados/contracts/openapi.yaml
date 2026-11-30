@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: El buen tenis API
+  version: 1.0.0
+paths:
+  /api/health:
+    get:
+      summary: Estado del servidor
+      responses:
+        "200":
+          description: Servicio disponible
+  /api/catalog:
+    get:
+      summary: Consultar catálogo activo
+      responses:
+        "200":
+          description: Modelos con tallas e inventario
+  /api/auth/register:
+    post:
+      summary: Registrar cliente
+      responses:
+        "201":
+          description: Cuenta creada y sesión iniciada
+        "409":
+          description: Correo ya registrado
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión de cliente
+      responses:
+        "200":
+          description: Sesión creada
+        "401":
+          description: Credenciales inválidas
+  /api/auth/owner/login:
+    post:
+      summary: Iniciar sesión privada de dueño
+      responses:
+        "200":
+          description: Sesión de administrador creada
+        "401":
+          description: Credenciales inválidas
+  /api/auth/logout:
+    post:
+      summary: Cerrar sesión
+      responses:
+        "204":
+          description: Sesión cerrada
+  /api/auth/me:
+    get:
+      summary: Obtener usuario autenticado
+      responses:
+        "200":
+          description: Usuario actual o nulo
+  /api/customer/reservations:
+    get:
+      summary: Consultar apartados del cliente autenticado
+      responses:
+        "200":
+          description: Apartados propios
+        "401":
+          description: Sesión requerida
+  /api/orders:
+    post:
+      summary: Crear compra total o apartado
+      responses:
+        "201":
+          description: Pedido y pago registrado
+        "400":
+          description: Entrada o importe inválido
+        "409":
+          description: Disponibilidad insuficiente o talla cambiada
+  /api/owner/models:
+    get:
+      summary: Consultar catálogo completo para administración
+      responses:
+        "200":
+          description: Modelos activos e inactivos con existencias por talla
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+    post:
+      summary: Crear modelo y existencias iniciales
+      responses:
+        "201":
+          description: Modelo creado y entradas de inventario registradas
+        "400":
+          description: Datos del modelo inválidos
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+  /api/owner/models/{modelId}:
+    put:
+      summary: Actualizar descripción, precio, disponibilidad o visibilidad
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Modelo actualizado
+        "400":
+          description: Datos inválidos
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+        "404":
+          description: Modelo inexistente
+  /api/owner/models/{modelId}/sizes:
+    put:
+      summary: Crear talla o ajustar su existencia física
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Existencia actualizada y movimiento registrado
+        "400":
+          description: Talla o existencia inválida
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+        "404":
+          description: Modelo inexistente
+  /api/owner/orders:
+    get:
+      summary: Consultar pedidos para administración
+      responses:
+        "200":
+          description: Pedidos recientes con datos operativos y saldo
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+  /api/owner/orders/{orderId}/status:
+    patch:
+      summary: Avanzar el estado de un pedido
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Estado actualizado
+        "400":
+          description: Estado inválido
+        "401":
+          description: Sesión requerida
+        "403":
+          description: Acceso exclusivo de administrador
+        "404":
+          description: Pedido inexistente
+        "409":
+          description: Transición inválida o saldo pendiente

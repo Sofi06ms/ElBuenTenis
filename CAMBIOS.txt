@@ -1,0 +1,73 @@
+REGISTRO DE CAMBIOS
+Sistema de pedidos y apartados — Zapatería "El buen tenis"
+
+2026-10-16
+- Se crea este archivo para llevar un registro de los cambios realizados en el proyecto.
+- Se agrega la estructura inicial client/ (React, TypeScript y Vite) y server/ (Express y TypeScript), junto con una comprobación de salud de la API.
+- Se añade la configuración de pool MySQL y variables de entorno de ejemplo, sin fijar tablas o enums que todavía no están definidos por un esquema aprobado.
+- Se documentan las decisiones visuales iniciales en DESIGN.md y las instrucciones de arranque en README.md.
+- No se agregan catálogo, pedidos, pagos ni esquema SQL: todavía no hay una especificación funcional ni un esquema de base de datos aprobados en el proyecto.
+
+2026-10-16
+- Se reemplaza la pantalla inicial por una interfaz pública de catálogo y apartados en tonos verde oliva, adaptable a móvil, con navegación y diálogo de carrito accesible.
+- El catálogo y el carrito indican claramente que aún no hay inventario conectado; no se agregan productos, tallas ni existencias ficticias.
+- Comandos de terminal para crear y verificar la base de datos MySQL (ejecutar en PowerShell o CMD con el cliente `mysql` instalado y el servidor MySQL iniciado):
+
+  1. Conectarse a MySQL:
+     mysql -u root -p
+     (Escribe la contraseña cuando MySQL la solicite.)
+
+  2. Crear la base de datos y comprobarla en el indicador `mysql>`:
+     CREATE DATABASE IF NOT EXISTS el_buen_tenis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+     SHOW DATABASES LIKE 'el_buen_tenis';
+     USE el_buen_tenis;
+     SELECT DATABASE();
+     EXIT;
+
+  3. En `.env`, configurar `DB_HOST=localhost`, `DB_PORT=3306` y `DB_NAME=el_buen_tenis`; completar `DB_USER` y `DB_PASSWORD` con un usuario MySQL local autorizado. No guardar credenciales reales en este archivo ni en el repositorio.
+
+  Nota: estos comandos crean y seleccionan la base de datos, pero no crean tablas. No se inventa un esquema: aún deben aprobarse la especificación funcional y los valores de `estado_pedido` y `metodo_pago` antes de generar tablas, pedidos o pagos.
+
+2026-10-17
+- Se agrega el logotipo proporcionado en la raíz del proyecto a `client/public/logo.jpg` y se muestra en el encabezado del sitio.
+- Se ajusta la paleta verde oliva de la interfaz al tono principal muestreado del logotipo (`#556119`).
+
+2026-10-17
+- Se crea `server/database/schema.sql` con la base de datos y las tablas de usuarios/roles, modelos, tallas, inventario, pedidos, detalles, pagos y movimientos de inventario.
+- Se registran en `server/src/types/database.ts` los tipos TypeScript correspondientes a los enums acordados: estados de pedido `PENDIENTE`, `EN_PREPARACION`, `LISTO_PARA_ENTREGA`, `COMPLETADO`; métodos `SIMULADO`, `EFECTIVO`.
+- Comandos desde la raíz del proyecto (con el servicio MySQL iniciado y el cliente `mysql` instalado):
+  mysql -u root -p -e "source server/database/schema.sql"
+  mysql -u root -p -D el_buen_tenis -e "SHOW TABLES;"
+- Se actualizan `.env.example` y README.md con el nombre de la base, pasos de preparación y límites de lo que todavía falta implementar en el backend.
+- Se especifica MySQL 8.0.16 o superior para que se apliquen las restricciones `CHECK` del esquema.
+- El cliente MySQL no está instalado o no está disponible en el PATH de este entorno, así que no fue posible ejecutar el script contra un servidor real aquí.
+
+2026-10-18
+- Se requiere `DB_PORT` en la configuración del pool MySQL y se activa keep-alive.
+- El servidor carga dotenv desde el arranque, comprueba la conexión MySQL con `SELECT 1` antes de escuchar y cierra el pool al recibir SIGINT/SIGTERM.
+- Se aclara que `.env` se configura en la raíz, debe mantenerse privado y la base `el_buen_tenis` debe existir antes de iniciar el backend.
+
+2026-10-18
+- Se conecta el catálogo del sitio con MySQL mediante `GET /api/catalog`; ahora presenta modelos activos, precios, disponibilidad y tallas con sus existencias.
+- Se habilitan la búsqueda por marca/modelo y los filtros por marca y talla, además de estados de carga, error con reintento y catálogo sin resultados.
+- La consulta del catálogo usa los datos persistidos y consultas preparadas; no agrega ni modifica productos.
+
+2026-10-18
+- Se habilita agregar tallas al carrito, modificar cantidades, elegir compra total o apartado y registrar pedidos con pago simulado.
+- Se agregan registro e inicio de sesión de clientes con bcryptjs (formato bcrypt) y cookies HttpOnly/SameSite=Strict; sesiones opacas aleatorias se guardan como hashes y expiran a las 8 horas.
+- Se añade `server/database/add_client_sessions.sql` para preparar la tabla de sesiones en bases ya existentes.
+- `cobrar()` vuelve a validar precios y disponibilidad, bloquea inventario con `SELECT ... FOR UPDATE`, y registra pedido, detalles, movimientos, pago simulado y saldo generado dentro de una transacción.
+- No se procesan tarjetas ni cargos reales. Usuarios administradores y personal no pueden usar el endpoint de pedidos de cliente.
+- Las dependencias pasan `npm audit` sin vulnerabilidades; se evita el paquete bcrypt nativo por su dependencia transitiva vulnerable de instalación y se usa la implementación compatible bcryptjs.
+
+2026-10-19
+- Se agrega `modelos.imagen_url` para asociar una ruta de imagen local a cada modelo y `server/database/add_model_image.sql` para actualizar una base existente.
+- La API envía la ruta de imagen y las tarjetas del catálogo la muestran, usando el logo como respaldo cuando no hay foto.
+- README.md documenta cómo copiar fotos a `client/public/productos/` y asociarlas a los modelos mediante SQL.
+- Se detecta que faltaba la tabla `sesiones` en la base configurada para el servidor; se aplica `server/database/add_client_sessions.sql` sin modificar cuentas ni contraseñas.
+- Se verifica el flujo de registro e inicio de sesión mediante una cuenta temporal de prueba, que se elimina al finalizar.
+
+2026-10-19
+- El enlace superior "Apartados" muestra el historial del cliente autenticado: modelos, tallas, cantidades, estado, anticipo y saldo pendiente.
+- Se agrega `GET /api/customer/reservations`, que consulta solo los apartados del usuario autenticado y requiere una sesión de cliente.
+- La sección de apartados muestra estados de carga, error, lista vacía e inicio de sesión; también se actualiza tras crear un apartado.

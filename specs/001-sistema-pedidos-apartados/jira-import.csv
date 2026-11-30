@@ -1,0 +1,31 @@
+Issue Type,Key,Summary,Description,Priority,Epic Name,Epic Link,Labels
+Epic,ELBT-1,Catálogo y descubrimiento,Permitir explorar modelos activos y resolver disponibilidad por marca modelo y talla.,Highest,Catálogo y descubrimiento,,MVP;Cliente
+Story,ELBT-2,Consultar catálogo activo,"Como cliente, quiero consultar los modelos activos para conocer marca, modelo, descripción, precio y disponibilidad.",Highest,,ELBT-1,MVP;Catalogo;FR-001
+Story,ELBT-3,Buscar y filtrar catálogo,"Como cliente, quiero buscar por marca o modelo y filtrar por talla para encontrar una opción disponible.",Highest,,ELBT-1,MVP;Catalogo;FR-002
+Story,ELBT-4,Mostrar existencia y estados,"Como cliente, quiero ver En Stock o Sobre Pedido y la existencia por talla para distinguir compra y solicitud.",Highest,,ELBT-1,MVP;Catalogo;FR-003
+Epic,ELBT-5,Cuenta y sesión de cliente,Identificar al cliente y proteger sus operaciones personales.,Highest,Cuenta y sesión de cliente,,MVP;Seguridad
+Story,ELBT-6,Registrar cuenta de cliente,"Como cliente, quiero crear una cuenta con datos válidos para realizar operaciones protegidas.",Highest,,ELBT-5,MVP;Autenticacion;FR-005
+Story,ELBT-7,Iniciar y cerrar sesión,"Como cliente, quiero iniciar y cerrar sesión para que solo mi cuenta acceda a mis datos.",Highest,,ELBT-5,MVP;Autenticacion;FR-005
+Epic,ELBT-8,Carrito y checkout,Permitir compra total o apartado con validación transaccional y pago simulado.,Highest,Carrito y checkout,,MVP;Ventas
+Story,ELBT-9,Revisar carrito,"Como cliente, quiero revisar modelos, tallas, cantidades, precios y subtotal antes de confirmar.",Highest,,ELBT-8,MVP;Checkout;FR-004
+Story,ELBT-10,Registrar compra total,"Como cliente autenticado, quiero confirmar una compra total para registrar PAGO_COMPLETO.",Highest,,ELBT-8,MVP;Compra;FR-006;FR-007
+Story,ELBT-11,Registrar apartado,"Como cliente autenticado, quiero registrar un apartado para pagar un anticipo del 50 por ciento.",Highest,,ELBT-8,MVP;Apartado;FR-008
+Story,ELBT-12,Revalidar y bloquear inventario,"Como sistema, quiero revalidar precio, talla y stock y bloquear filas con FOR UPDATE para evitar sobreventa.",Highest,,ELBT-8,MVP;Inventario;FR-010;FR-011
+Story,ELBT-13,Registrar solicitud sobre pedido,"Como cliente, quiero solicitar un modelo Sobre Pedido sin descontar existencia física.",Highest,,ELBT-8,MVP;SobrePedido;FR-012
+Epic,ELBT-14,Apartados del cliente,Mostrar exclusivamente los apartados vinculados a la cuenta autenticada.,High,Apartados del cliente,,MVP;Cliente
+Story,ELBT-15,Consultar mis apartados,"Como cliente, quiero ver mis apartados con artículos, tallas, estados, anticipo y saldo.",High,,ELBT-14,MVP;Apartados;FR-013
+Epic,ELBT-16,Administración operativa,Permitir mantenimiento autorizado de catálogo inventario pedidos pagos y estados.,High,Administración operativa,,Entrega2;Administrador
+Story,ELBT-17,Administrar modelos,"Como administrador, quiero registrar y actualizar modelos, precios, descripción e imagen.",High,,ELBT-16,Entrega2;Catalogo;FR-014
+Story,ELBT-18,Administrar stock por talla,"Como administrador, quiero actualizar existencias por modelo y talla y dejar trazabilidad.",High,,ELBT-16,Entrega2;Inventario;FR-014;FR-015
+Story,ELBT-19,Supervisar operaciones,"Como administrador, quiero consultar pedidos, apartados, pagos, saldos y estados.",High,,ELBT-16,Entrega2;Operacion;FR-016
+Epic,ELBT-20,Almacén y caja,Preparar pedidos registrar ventas físicas y liquidar apartados con autorización.,High,Almacén y caja,,Entrega2;Operacion
+Story,ELBT-21,Avanzar estados de pedido,"Como personal autorizado, quiero avanzar pedidos por las transiciones permitidas.",High,,ELBT-20,Entrega2;Estados;FR-017
+Story,ELBT-22,Registrar venta física,"Como personal de almacén, quiero registrar una venta física y su movimiento de inventario.",High,,ELBT-20,Entrega2;Inventario;FR-018
+Story,ELBT-23,Registrar liquidación física,"Como personal de caja, quiero registrar LIQUIDACION con efectivo e identificar al empleado.",High,,ELBT-20,Entrega2;Pagos;FR-019
+Epic,ELBT-24,Seguridad e integridad,Aplicar roles validaciones consultas seguras y consistencia transaccional.,Highest,Seguridad e integridad,,Transversal;Seguridad
+Story,ELBT-25,Aplicar autorización por rol,"Como responsable del sistema, quiero que el backend rechace roles no autorizados.",Highest,,ELBT-24,Transversal;Seguridad;FR-020
+Story,ELBT-26,Protección de datos y sesiones,"Como responsable del sistema, quiero usar hash de contraseña, cookies seguras y consultas parametrizadas.",Highest,,ELBT-24,Transversal;Seguridad
+Epic,ELBT-27,Validación y calidad del MVP,Demostrar criterios funcionales medibles en pruebas locales.,High,Validación y calidad del MVP,,Entrega3;Pruebas
+Story,ELBT-28,Validar catálogo y checkout,"Como equipo, quiero probar filtros, compra total, apartado y pago simulado.",High,,ELBT-27,Entrega3;Pruebas;SC-001;SC-002;SC-003
+Story,ELBT-29,Validar concurrencia y rollback,"Como equipo, quiero probar dos operaciones concurrentes y fallos parciales.",High,,ELBT-27,Entrega3;Concurrencia;SC-004
+Story,ELBT-30,Validar aislamiento y trazabilidad,"Como equipo, quiero probar privacidad por cuenta y movimientos identificables.",High,,ELBT-27,Entrega3;Seguridad;SC-005;SC-007
