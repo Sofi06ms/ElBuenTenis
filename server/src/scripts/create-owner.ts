@@ -4,6 +4,27 @@ import bcrypt from "bcryptjs";
 import type { Pool } from "mysql2/promise";
 import { createDatabasePool } from "../config/database.js";
 
+async function readTextValue(name: string, prompt: string): Promise<string> {
+  const configuredValue = process.env[name];
+  delete process.env[name];
+  if (configuredValue !== undefined) {
+    return configuredValue.trim();
+  }
+  if (!process.stdin.isTTY) {
+    throw new Error(`Define ${name} para ejecutar este comando sin una terminal interactiva.`);
+  }
+
+  const prompts = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  try {
+    return (await prompts.question(prompt)).trim();
+  } finally {
+    prompts.close();
+  }
+}
+
 async function readHiddenPassword(): Promise<string> {
   const input = process.stdin;
   if (!input.isTTY || !("setRawMode" in input)) {
@@ -48,6 +69,15 @@ async function readHiddenPassword(): Promise<string> {
   });
 }
 
+function isDuplicateEntryError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "ER_DUP_ENTRY"
+  );
+}
+
 async function createOwner(
   database: Pool,
   name: string,
@@ -63,18 +93,10 @@ async function createOwner(
 }
 
 async function run(): Promise<void> {
-  const prompts = createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-  let name = "";
-  let email = "";
-  try {
-    name = (await prompts.question("Nombre del dueño: ")).trim();
-    email = (await prompts.question("Correo del dueño: ")).trim().toLowerCase();
-  } finally {
-    prompts.close();
-  }
+  const name = await readTextValue("OWNER_NAME", "Nombre del dueño: ");
+  const email = (
+    await readTextValue("OWNER_EMAIL", "Correo del dueño: ")
+  ).toLowerCase();
 
   if (name.length < 2 || name.length > 120) {
     throw new Error("El nombre debe tener entre 2 y 120 caracteres.");
@@ -89,7 +111,9 @@ async function run(): Promise<void> {
   let password = "";
   let database: Pool | null = null;
   try {
-    password = await readHiddenPassword();
+    const configuredPassword = process.env.OWNER_PASSWORD;
+    delete process.env.OWNER_PASSWORD;
+    password = configuredPassword ?? (await readHiddenPassword());
     if (
       password.length < 10 ||
       Buffer.byteLength(password, "utf8") > 72
@@ -100,7 +124,14 @@ async function run(): Promise<void> {
     }
 
     database = createDatabasePool();
-    await createOwner(database, name, email, password);
+    try {
+      await createOwner(database, name, email, password);
+    } catch (error: unknown) {
+      if (isDuplicateEntryError(error)) {
+        throw new Error("Ya existe una cuenta con ese correo.");
+      }
+      throw error;
+    }
     console.info("Cuenta de dueño creada. No se imprimió la contraseña.");
   } finally {
     password = "";

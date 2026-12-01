@@ -4,17 +4,17 @@
 
 - Node.js 22 o superior.
 - MySQL 8.0.16 o superior.
-- Base de datos `el_buen_tenis` creada desde [server/database/schema.sql](../../server/database/schema.sql).
-- `.env.example` copiado a `.env` con credenciales locales válidas y sin secretos en el repositorio.
+- Base de datos local seleccionada antes de importar [server/database/schema.sql](../../server/database/schema.sql).
+- `.env.example` copiado a `server/.env` con credenciales locales válidas y sin secretos en el repositorio.
 
 ## Ejecutar
 
-1. Desde la raíz: `npm install`.
-2. Ejecutar el esquema en MySQL y configurar las variables de conexión en `server/.env`.
-3. Crear la cuenta de dueño: `npm run create:owner --workspace server`. El comando solicita la contraseña sin mostrarla y no permite reutilizar un correo ya registrado.
-4. Terminal 1: `npm run dev:server`.
-5. Terminal 2: `npm run dev:client`.
-6. Abrir `http://localhost:5173`.
+1. Desde la raíz: `npm ci`.
+2. Crea y selecciona una base local (por ejemplo, `el_buen_tenis`), importa ahí el esquema y configura la conexión en `server/.env`.
+3. En una terminal: `npm run dev:server`.
+4. En otra terminal: `npm run dev:client`.
+5. Abre `http://localhost:5173`.
+6. Para crear manualmente un dueño, compila con `npm run build` y ejecuta `npm run create:owner --workspace server`. El comando solicita la contraseña sin mostrarla y rechaza correos duplicados.
 
 ## Validación mínima
 

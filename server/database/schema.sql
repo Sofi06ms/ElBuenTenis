@@ -1,8 +1,4 @@
-CREATE DATABASE IF NOT EXISTS el_buen_tenis
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE el_buen_tenis;
+-- Select the target MySQL database in your SQL client before importing this schema.
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

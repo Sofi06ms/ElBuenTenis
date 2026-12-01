@@ -16,7 +16,7 @@ async function startServer(): Promise<void> {
 
     const app = createApp(database);
     const server = app.listen(port, () => {
-      console.info(`Servidor disponible en http://localhost:${port}`);
+      console.info(`Servidor disponible en el puerto ${port}.`);
       console.info("Conexión a MySQL establecida.");
     });
 

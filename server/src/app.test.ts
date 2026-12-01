@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Server } from "node:http";
+import express from "express";
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { createApp } from "./app.js";
+import { setSessionCookie } from "./services/auth.js";
 import type { RolUsuario } from "./types/database.js";
 
 function createTestDatabase(role: RolUsuario | null): Pool {
@@ -145,4 +147,63 @@ test("owner model creation validates prices on the server", async (context) => {
     }),
   });
   assert.equal(response.status, 400);
+});
+
+test("frontend routes serve the compiled React application", async (context) => {
+  const { server, baseUrl } = await startTestServer(null);
+  context.after(() => stopTestServer(server));
+
+  const response = await fetch(`${baseUrl}/catalogo`, {
+    headers: { Accept: "text/html" },
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /text\/html/);
+  assert.match(await response.text(), /<div id="root"><\/div>/);
+});
+
+test("unknown API routes return JSON instead of the frontend application", async (context) => {
+  const { server, baseUrl } = await startTestServer(null);
+  context.after(() => stopTestServer(server));
+
+  const response = await fetch(`${baseUrl}/api/does-not-exist`, {
+    headers: { Accept: "text/html" },
+  });
+  assert.equal(response.status, 404);
+  assert.match(response.headers.get("content-type") ?? "", /application\/json/);
+  assert.deepEqual(await response.json(), { error: "Recurso no encontrado." });
+});
+
+test("production session cookies use Secure, HttpOnly, and SameSite=Strict", async (context) => {
+  const app = express();
+  app.get("/session-cookie", (_request, response) => {
+    setSessionCookie(response, "a".repeat(64));
+    response.status(204).end();
+  });
+  const server = app.listen(0);
+  context.after(() => stopTestServer(server));
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  const address = server.address();
+  if (!address || typeof address === "string") {
+    throw new Error("No se pudo iniciar el servidor de pruebas.");
+  }
+
+  const previousEnvironment = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  let cookie: string | null;
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${address.port}/session-cookie`,
+    );
+    cookie = response.headers.get("set-cookie");
+  } finally {
+    if (previousEnvironment === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousEnvironment;
+    }
+  }
+
+  assert.match(cookie ?? "", /HttpOnly/);
+  assert.match(cookie ?? "", /SameSite=Strict/);
+  assert.match(cookie ?? "", /; Secure/);
 });

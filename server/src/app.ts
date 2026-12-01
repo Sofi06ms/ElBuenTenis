@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -36,6 +39,11 @@ import type {
 
 const BCRYPT_COST = 12;
 const MAX_BCRYPT_PASSWORD_BYTES = 72;
+const CLIENT_DIST_DIRECTORY = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../client/dist",
+);
+const CLIENT_INDEX_PATH = resolve(CLIENT_DIST_DIRECTORY, "index.html");
 
 interface LoginRow extends RowDataPacket {
   id: number;
@@ -258,6 +266,9 @@ export function createApp(database: Pool) {
   const app = express();
 
   app.disable("x-powered-by");
+  if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
   app.use(helmet());
   app.use(
     rateLimit({
@@ -718,6 +729,30 @@ export function createApp(database: Pool) {
       }
     },
   );
+
+  app.use("/api", (_request, response) => {
+    response.status(404).json({ error: "Recurso no encontrado." });
+  });
+
+  app.use(express.static(CLIENT_DIST_DIRECTORY));
+
+  app.use((request, response, next) => {
+    const acceptHeader = request.get("accept")?.toLowerCase() ?? "";
+    if (
+      request.method !== "GET" ||
+      !acceptHeader.includes("text/html") ||
+      !existsSync(CLIENT_INDEX_PATH)
+    ) {
+      next();
+      return;
+    }
+
+    response.sendFile(CLIENT_INDEX_PATH, (error) => {
+      if (error) {
+        next(error);
+      }
+    });
+  });
 
   app.use((_request, response) => {
     response.status(404).json({ error: "Recurso no encontrado." });
